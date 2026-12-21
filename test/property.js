@@ -211,6 +211,17 @@ describe('format(obj)', () => {
     )
   })
 
+  // all three names valid-looking, so each name's own check decides: in
+  // objectSpec, a valid type and subtype with a suffix that only the subtype
+  // check allows (a `.` or `+` in it) come up about once in 3,000 runs
+  it('gives 1.1.1 results and errors for valid-looking names', () => {
+    check(
+      fc.property(validName, validName, fc.option(validName, { nil: undefined }), (type, subtype, suffix) => {
+        same((m, log) => m.format(makeObject({ type, subtype, suffix }, log)))
+      })
+    )
+  })
+
   it('gives 1.1.1 errors for values that aren’t objects', () => {
     for (const v of [...NOT_STRINGS, 'text/html', [], Object.create(null)]) {
       same((m) => m.format(v))
