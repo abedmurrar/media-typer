@@ -1,3 +1,22 @@
+1.1.2-fork.0 / unreleased
+=========================
+
+  * Fork of media-typer 1.1.1 (jshttp/media-typer, by Douglas Christopher
+    Wilson and contributors) at abedmurrar/media-typer, with the same
+    results, the same errors and the same reads
+  * Strict TypeScript in `src/`, compiled by tsc to CommonJS `index.js`
+    (`module.exports` is the same plain object as in 1.1.1, with `format`,
+    `parse` and `test` in that order and no `__esModule` marker), and a
+    hand-written `index.d.ts` in the shape of `@types/media-typer` 1.1
+  * `var` is `const` and `let`. As in 1.1.1, `MediaType` is a function, not
+    a class, and `substr` is kept
+  * Requires Node.js 22 or newer
+  * Tests: 1.1.1's mocha suite on `node:test`, plus a property test against
+    media-typer 1.1.1
+  * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage, lint,
+    types, and a tinybench benchmark against 1.1.1
+  * Tooling: Biome, TypeScript 7; mocha, nyc and eslint are gone
+
 1.1.0 / 2019-04-24
 ==================
 

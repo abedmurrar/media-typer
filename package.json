@@ -1,37 +1,36 @@
 {
   "name": "media-typer",
   "description": "Simple RFC 6838 media type parser and formatter",
-  "version": "1.1.1",
+  "version": "1.1.2-fork.0",
   "author": "Douglas Christopher Wilson <doug@somethingdoug.com>",
   "license": "MIT",
-  "repository": "jshttp/media-typer",
-  "funding": {
-    "type": "opencollective",
-    "url": "https://opencollective.com/express"
-  },
-  "devDependencies": {
-    "eslint": "7.23.0",
-    "eslint-config-standard": "14.1.1",
-    "eslint-plugin-import": "2.22.1",
-    "eslint-plugin-markdown": "1.0.2",
-    "eslint-plugin-node": "11.1.0",
-    "eslint-plugin-promise": "4.3.1",
-    "eslint-plugin-standard": "4.1.0",
-    "mocha": "9.2.0",
-    "nyc": "15.1.0"
-  },
+  "repository": "abedmurrar/media-typer",
+  "main": "index.js",
+  "types": "index.d.ts",
   "files": [
     "LICENSE",
     "HISTORY.md",
-    "index.js"
+    "README.md",
+    "index.js",
+    "index.d.ts"
   ],
-  "engines": {
-    "node": ">= 0.8"
-  },
   "scripts": {
-    "lint": "eslint --plugin markdown --ext js,md .",
-    "test": "mocha --reporter spec --check-leaks --bail test/",
-    "test-ci": "nyc --reporter=lcov --reporter=text npm test",
-    "test-cov": "nyc --reporter=html --reporter=text npm test"
+    "build": "tsc -p tsconfig.json",
+    "bench": "npm run build && node benchmark/index.js",
+    "lint": "biome ci .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json",
+    "test": "npm run build && node --test test/test.js test/property.js",
+    "test-ci": "npm run build && node --test --experimental-test-coverage --test-coverage-include=index.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/test.js test/property.js"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.7",
+    "@types/node": "^22.20.5",
+    "fast-check": "^4.10.2",
+    "media-typer-1.1.1": "npm:media-typer@1.1.1",
+    "tinybench": "^5.1.0",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">= 22"
   }
 }
