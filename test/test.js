@@ -1,8 +1,13 @@
+'use strict'
 
-var assert = require('assert')
-var typer = require('..')
+// media-typer 1.1.1's own tests (test/test.js), on node:test in place of
+// mocha.
 
-var invalidTypes = [
+const { describe, it } = require('node:test')
+const assert = require('node:assert')
+const typer = require('..')
+
+const invalidTypes = [
   '',
   ' ',
   'null',
@@ -18,12 +23,12 @@ var invalidTypes = [
 
 describe('typer.format(obj)', function () {
   it('should format basic type', function () {
-    var str = typer.format({ type: 'text', subtype: 'html' })
+    const str = typer.format({ type: 'text', subtype: 'html' })
     assert.strictEqual(str, 'text/html')
   })
 
   it('should format type with suffix', function () {
-    var str = typer.format({ type: 'image', subtype: 'svg', suffix: 'xml' })
+    const str = typer.format({ type: 'image', subtype: 'svg', suffix: 'xml' })
     assert.strictEqual(str, 'image/svg+xml')
   })
 
@@ -48,32 +53,32 @@ describe('typer.format(obj)', function () {
   })
 
   it('should reject invalid subtype', function () {
-    var obj = { type: 'text', subtype: 'html/' }
+    const obj = { type: 'text', subtype: 'html/' }
     assert.throws(typer.format.bind(null, obj), /invalid subtype/)
   })
 
   it('should reject invalid suffix', function () {
-    var obj = { type: 'image', subtype: 'svg', suffix: 'xml\\' }
+    const obj = { type: 'image', subtype: 'svg', suffix: 'xml\\' }
     assert.throws(typer.format.bind(null, obj), /invalid suffix/)
   })
 })
 
 describe('typer.parse(string)', function () {
   it('should parse basic type', function () {
-    var type = typer.parse('text/html')
+    const type = typer.parse('text/html')
     assert.strictEqual(type.type, 'text')
     assert.strictEqual(type.subtype, 'html')
   })
 
   it('should parse with suffix', function () {
-    var type = typer.parse('image/svg+xml')
+    const type = typer.parse('image/svg+xml')
     assert.strictEqual(type.type, 'image')
     assert.strictEqual(type.subtype, 'svg')
     assert.strictEqual(type.suffix, 'xml')
   })
 
   it('should lower-case type', function () {
-    var type = typer.parse('IMAGE/SVG+XML')
+    const type = typer.parse('IMAGE/SVG+XML')
     assert.strictEqual(type.type, 'image')
     assert.strictEqual(type.subtype, 'svg')
     assert.strictEqual(type.suffix, 'xml')

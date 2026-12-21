@@ -22,17 +22,43 @@
  * ALPHA =  %x41-5A / %x61-7A   ; A-Z / a-z
  * DIGIT =  %x30-39             ; 0-9
  */
-var SUBTYPE_NAME_REGEXP = /^[A-Za-z0-9][A-Za-z0-9!#$&^_.-]{0,126}$/
-var TYPE_NAME_REGEXP = /^[A-Za-z0-9][A-Za-z0-9!#$&^_-]{0,126}$/
-var TYPE_REGEXP = /^ *([A-Za-z0-9][A-Za-z0-9!#$&^_-]{0,126})\/([A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}) *$/
+const SUBTYPE_NAME_REGEXP = /^[A-Za-z0-9][A-Za-z0-9!#$&^_.-]{0,126}$/
+const TYPE_NAME_REGEXP = /^[A-Za-z0-9][A-Za-z0-9!#$&^_-]{0,126}$/
+const TYPE_REGEXP = /^ *([A-Za-z0-9][A-Za-z0-9!#$&^_-]{0,126})\/([A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}) *$/
 
 /**
  * Module exports.
+ *
+ * `export =` compiles to `module.exports = typer` alone, which tsc puts at
+ * the end of index.js, with no `__esModule` marker, as in 1.1.1. Node's
+ * `import` takes the names it lists from the `module.exports.format =` and
+ * following lines, as from 1.1.1's `exports.format =` lines. At run time
+ * they write to the first exports object; `typer` gets the same functions,
+ * in the same order. test/property.js checks both.
+ * @public
  */
 
-exports.format = format
-exports.parse = parse
-exports.test = test
+const typer = {} as {
+  format: typeof format
+  parse: typeof parse
+  test: typeof test
+}
+typer.format = format
+typer.parse = parse
+typer.test = test
+
+module.exports.format = format
+module.exports.parse = parse
+module.exports.test = test
+export = typer
+
+declare namespace typer {
+  export interface MediaType {
+    type: string
+    subtype: string
+    suffix?: string | undefined
+  }
+}
 
 /**
  * Format object to media type.
@@ -42,14 +68,14 @@ exports.test = test
  * @public
  */
 
-function format (obj) {
+function format(obj: typer.MediaType): string {
   if (!obj || typeof obj !== 'object') {
     throw new TypeError('argument obj is required')
   }
 
-  var subtype = obj.subtype
-  var suffix = obj.suffix
-  var type = obj.type
+  const subtype = obj.subtype
+  const suffix = obj.suffix
+  const type = obj.type
 
   if (!type || !TYPE_NAME_REGEXP.test(type)) {
     throw new TypeError('invalid type')
@@ -60,7 +86,7 @@ function format (obj) {
   }
 
   // format as type/subtype
-  var string = type + '/' + subtype
+  let string = type + '/' + subtype
 
   // append +suffix
   if (suffix) {
@@ -82,7 +108,7 @@ function format (obj) {
  * @public
  */
 
-function test (string) {
+function test(string: string): boolean {
   if (typeof string !== 'string') {
     throw new TypeError('argument string is required to be a string')
   }
@@ -98,23 +124,23 @@ function test (string) {
  * @public
  */
 
-function parse (string) {
+function parse(string: string): typer.MediaType {
   if (typeof string !== 'string') {
     throw new TypeError('argument string is required to be a string')
   }
 
-  var match = TYPE_REGEXP.exec(string.toLowerCase())
+  const match = TYPE_REGEXP.exec(string.toLowerCase())
 
   if (!match) {
     throw new TypeError('invalid media type')
   }
 
-  var type = match[1]
-  var subtype = match[2]
-  var suffix
+  const type = match[1] as string
+  let subtype = match[2] as string
+  let suffix: string | undefined
 
   // suffix after last +
-  var index = subtype.lastIndexOf('+')
+  const index = subtype.lastIndexOf('+')
   if (index !== -1) {
     suffix = subtype.substr(index + 1)
     subtype = subtype.substr(0, index)
@@ -125,11 +151,18 @@ function parse (string) {
 
 /**
  * Class for MediaType object.
+ *
+ * A function, as in 1.1.1, not a class: a parsed type's `constructor` is
+ * this function, and a class differs from it when called without `new`.
  * @public
  */
 
-function MediaType (type, subtype, suffix) {
+interface MediaTypeConstructor {
+  new (type: string, subtype: string, suffix: string | undefined): typer.MediaType
+}
+
+const MediaType = function MediaType(this: typer.MediaType, type: string, subtype: string, suffix: string | undefined) {
   this.type = type
   this.subtype = subtype
   this.suffix = suffix
-}
+} as unknown as MediaTypeConstructor

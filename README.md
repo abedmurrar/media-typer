@@ -16,6 +16,25 @@ If you are looking to parse the string that represents a media type and its
 parameters in HTTP (for example, the `Content-Type` header), use the
 [content-type module](https://www.npmjs.com/package/content-type).
 
+## This fork
+
+This is [abedmurrar/media-typer](https://github.com/abedmurrar/media-typer),
+a fork of [jshttp/media-typer](https://github.com/jshttp/media-typer) used by
+[abedmurrar/express](https://github.com/abedmurrar/express). The `1.x`
+branch gives exactly the results media-typer 1.1.1 gives, for every string
+and object, throws the same errors, and reads the object given to `format`
+in the same order (a property test checks it against the npm package). It
+differs only in how it is built:
+
+  * strict TypeScript in `src/`, compiled to CommonJS, with types in the
+    shape of `@types/media-typer` 1.1
+  * Node.js 22 or newer
+  * tests on `node:test`, with 100% coverage, and a benchmark against 1.1.1
+
+It has no dependencies. `master` mirrors upstream.
+
+It is not published to npm: abedmurrar/express vendors it.
+
 ## Installation
 
 This is a [Node.js](https://nodejs.org/en/) module available through the
